@@ -18,7 +18,7 @@ public static class Drive {
     Key(0x11, true); Thread.Sleep(20); Key(0x20, true); Thread.Sleep(800);
     Move(12, 12);
     Key(0x20, false); Key(0x11, false);
-    Move(25, 8);
+    Move(20, 20);
     Thread.Sleep(1200);
   }
 }

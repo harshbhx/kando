@@ -24,7 +24,7 @@ const children: MenuV2['root']['children'] = [
     type: 'button',
     name: 'First',
     ...look,
-    angle: 270,
+    angle: 0,
     selectWorkflow: { actions: [send('first'), close] },
   },
   {
@@ -47,7 +47,7 @@ const children: MenuV2['root']['children'] = [
     type: 'button',
     name: 'Macro',
     ...look,
-    angle: 0,
+    angle: 270,
     selectWorkflow: {
       actions: [
         send('macro'),
@@ -55,7 +55,9 @@ const children: MenuV2['root']['children'] = [
           type: 'execute-macro',
           macro: [
             { type: 'keyDown', key: 'ControlLeft', delay: 10 },
+            { type: 'keyDown', key: 'ArrowRight', delay: 10 },
             { type: 'keyUp', key: 'ControlLeft', delay: 500 },
+            { type: 'keyUp', key: 'ArrowRight', delay: 100 },
           ],
         },
         close,
@@ -149,7 +151,7 @@ const flick = () =>
         ...['keydown', 'ctrl', 'keydown', 'space', 'sleep', '0.8'],
         ...moves(12, 25),
         ...['keyup', 'space', 'keyup', 'ctrl'],
-        ...moves(25, 10),
+        ...moves(20, 25),
       ]);
 
 test.use({ seed: { menus, config: { showIntroductionDialog: false } } });
@@ -187,7 +189,19 @@ const measure = async (kando: KandoApp, name: string) => {
   };
 };
 
-test('C hover mode without any further movement', async ({ kando }) => {
+test.describe('hover', () => {
+  test.use({
+    seed: {
+      menus,
+      config: {
+        showIntroductionDialog: false,
+        maxSelectionRadius: 400,
+        gestureMinStrokeLength: 0,
+      },
+    },
+  });
+
+  test('C hover mode without any further movement', async ({ kando }) => {
   for (let attempt = 1; attempt <= 3; attempt++) {
     await kando.openMenu('Probe Hover');
     await startLog(kando);
@@ -197,13 +211,14 @@ test('C hover mode without any further movement', async ({ kando }) => {
     await container.dispatchEvent('pointermove', { clientX: start.x, clientY: start.y });
     for (let step = 1; step <= 10; step++) {
       await container.dispatchEvent('pointermove', {
-        clientX: start.x + ((end.x - start.x) * step * 1.4) / 10,
+        clientX: start.x + ((end.x - start.x) * step) / 10,
         clientY: start.y,
       });
       await kando.menuWindow.waitForTimeout(20);
     }
     await report(kando, `C hover attempt ${attempt}`, attempt === 1);
   }
+  });
 });
 
 test('D turbo mode with dispatched movement while a macro holds Ctrl', async ({ kando }) => {
@@ -217,8 +232,8 @@ test('D turbo mode with dispatched movement while a macro holds Ctrl', async ({ 
     await kando.menuWindow.keyboard.down('Control');
     for (let step = 1; step <= 8; step++) {
       await container.dispatchEvent('pointermove', {
-        clientX: start.x,
-        clientY: start.y + ((end.y - start.y) * step) / 8,
+        clientX: start.x + ((end.x - start.x) * step) / 8,
+        clientY: start.y,
         ctrlKey: true,
       });
       await kando.menuWindow.waitForTimeout(20);
@@ -228,8 +243,8 @@ test('D turbo mode with dispatched movement while a macro holds Ctrl', async ({ 
     for (let step = 1; step <= 8; step++) {
       await kando.menuWindow.waitForTimeout(20);
       await container.dispatchEvent('pointermove', {
-        clientX: end.x,
-        clientY: end.y - step * 5,
+        clientX: end.x - step * 5,
+        clientY: end.y,
         ctrlKey: true,
       });
     }
