@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: Harsh Bhanushali <bhanushaliharsh434@gmail.com>
+# SPDX-License-Identifier: CC0-1.0
+
+name: Probe
+
+on:
+  push:
+    branches:
+      - 'scratch/**'
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 #v6.0.3
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e #v6.4.0
+        with:
+          node-version-file: .node-version
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxtst-dev libwayland-dev libxkbcommon-dev xvfb xdotool openbox
+          npm ci
+      - run: npm run package
+      - name: Probe without a window manager (same as the upstream e2e job)
+        run: xvfb-run -a npx playwright test probe-1652 --reporter=list --retries=0
+        continue-on-error: true
+      - name: Probe with openbox
+        run: xvfb-run -a bash -c 'openbox & sleep 1; npx playwright test probe-1652 --reporter=list --retries=0'
+        continue-on-error: true
+
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 #v6.0.3
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e #v6.4.0
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+      - run: npm run package
+      - name: Probe
+        run: npx playwright test probe-1652 --reporter=list --retries=0
+        continue-on-error: true

@@ -49,7 +49,7 @@ export type SeedData = {
  */
 const isolatedMenus = (menus: MenuV2[]): MenuV2[] =>
   menus.map((menu) =>
-    menu.useFixedPosition
+    menu.useFixedPosition !== undefined
       ? menu
       : { ...menu, useFixedPosition: true, fixedMenuPosition: { x: 0.5, y: 0.5 } }
   );
