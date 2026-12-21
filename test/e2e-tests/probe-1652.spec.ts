@@ -155,10 +155,10 @@ const flick = () =>
       ]);
 
 test.use({ seed: { menus, config: { showIntroductionDialog: false } } });
-test.setTimeout(240_000);
+test.setTimeout(480_000);
 
 test('A real gesture with real input, default settings', async ({ kando }) => {
-  for (let attempt = 1; attempt <= 10; attempt++) {
+  for (let attempt = 1; attempt <= 20; attempt++) {
     await startLog(kando);
     await flick();
     await report(kando, `A gesture attempt ${attempt}`, attempt <= 2);
@@ -166,7 +166,7 @@ test('A real gesture with real input, default settings', async ({ kando }) => {
 });
 
 test('B click on an item which simulates Ctrl+1', async ({ kando }) => {
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  for (let attempt = 1; attempt <= 40; attempt++) {
     await kando.openMenu('Probe Center');
     await startLog(kando);
     await kando.selectItem([2]);
@@ -202,7 +202,7 @@ test.describe('hover', () => {
   });
 
   test('C hover mode without any further movement', async ({ kando }) => {
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  for (let attempt = 1; attempt <= 10; attempt++) {
     await kando.openMenu('Probe Hover');
     await startLog(kando);
     await releaseDeferredTurboMode(kando);
@@ -222,7 +222,7 @@ test.describe('hover', () => {
 });
 
 test('D turbo mode with dispatched movement while a macro holds Ctrl', async ({ kando }) => {
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  for (let attempt = 1; attempt <= 10; attempt++) {
     await kando.openMenu('Probe Center');
     await startLog(kando);
     await releaseDeferredTurboMode(kando);
