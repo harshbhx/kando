@@ -119,9 +119,9 @@ const report = async (kando: KandoApp, name: string, verbose: boolean) => {
 };
 
 const run = (command: string, arguments_: string[]) =>
-  new Promise<void>((resolve, reject) => {
+  new Promise<string>((resolve, reject) => {
     execFile(command, arguments_, (error, stdout, stderr) =>
-      error ? reject(new Error(`${error.message}\n${stdout}\n${stderr}`)) : resolve()
+      error ? reject(new Error(`${error.message}\n${stdout}\n${stderr}`)) : resolve(stdout)
     );
   });
 
@@ -135,7 +135,7 @@ const moves = (count: number, dx: number) =>
     '0.008',
   ]).flat();
 
-const flick = () =>
+const flick = (mode: string) =>
   process.platform === 'win32'
     ? run('powershell', [
         '-NoProfile',
@@ -143,8 +143,8 @@ const flick = () =>
         'Bypass',
         '-File',
         path.join(__dirname, 'probe-1652.ps1'),
-        '-Attempts',
-        '1',
+        '-Mode',
+        mode,
       ])
     : run('xdotool', [
         ...['mousemove', '200', '380', 'sleep', '0.3'],
@@ -157,13 +157,18 @@ const flick = () =>
 test.use({ seed: { menus, config: { showIntroductionDialog: false } } });
 test.setTimeout(480_000);
 
-test('A real gesture with real input, default settings', async ({ kando }) => {
-  for (let attempt = 1; attempt <= 20; attempt++) {
-    await startLog(kando);
-    await flick();
-    await report(kando, `A gesture attempt ${attempt}`, attempt <= 2);
-  }
-});
+for (const mode of process.platform === 'win32' ? ['relative', 'absolute'] : ['relative']) {
+  test(`A real gesture with real input, default settings, ${mode}`, async ({ kando }) => {
+    for (let attempt = 1; attempt <= 20; attempt++) {
+      await startLog(kando);
+      const driver = await flick(mode);
+      await report(kando, `A gesture ${mode} attempt ${attempt}`, attempt <= 3);
+      if (attempt <= 3) {
+        console.log(`DRIVER ${driver.trim()}`);
+      }
+    }
+  });
+}
 
 test('B click on an item which simulates Ctrl+1', async ({ kando }) => {
   for (let attempt = 1; attempt <= 40; attempt++) {

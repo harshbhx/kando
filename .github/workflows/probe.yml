@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-2022]
+        os: [windows-2022, windows-2025]
         variant: [before, after]
     defaults:
       run:
@@ -49,13 +49,5 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then
             xvfb-run -a bash -c 'openbox & sleep 1; npx playwright test probe-1652 --reporter=list --retries=0'
           else
-            npx playwright test probe-1652 --reporter=list --retries=0
-          fi
-      - name: New regression test, ten times without retries
-        continue-on-error: true
-        run: |
-          if [ "$RUNNER_OS" = Linux ]; then
-            xvfb-run -a npx playwright test menu-pointer-input -g 'simulate keys' --repeat-each=10 --reporter=list --retries=0
-          else
-            npx playwright test menu-pointer-input -g 'simulate keys' --repeat-each=10 --reporter=list --retries=0
+            npx playwright test probe-1652 -g 'A real gesture' --reporter=list --retries=0
           fi
